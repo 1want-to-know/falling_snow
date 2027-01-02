@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -6,24 +7,48 @@
 
 using namespace std::chrono_literals;
 
-void move_down(int x, int& y) {
-    std::cout << "\033[" << y << ";" << x << "H " << std::endl;
-    y += 1;
-    std::cout << "\033[" << y << ";" << x << "H*" << std::endl;
+struct Display{
+    int width = 80;
+    int height = 25;
+};
+Display display;
+
+struct Snowflake{
+    int x = 0;
+    int y = 0;
+};
+Snowflake snowflake;
+
+
+void create_snow(std::vector<Snowflake>& snow) {
+    for (int i = 0; i < 2; i++) {
+        int place_snowflake = rand() % display.width + 1;
+        std::cout << "\033[1;" << place_snowflake << "H*" << std::flush;
+        snow.push_back({place_snowflake, 1});
+    }
+}
+
+void move_down(std::vector<Snowflake>& snow) {
+    for (auto& flake : snow) {
+        if (flake.y < display.height) {
+            std::cout << "\033[" << flake.y << ";" << flake.x << "H " << std::flush;
+            flake.y += 1;
+            std::cout << "\033[" << flake.y << ";" << flake.x << "H*" << std::flush;
+        }
+        else {
+            std::cout << "\033[" << flake.y << ";" << flake.x << "H " << std::flush;
+        }
+    }
 }
 
 int main() {
-    std::vector<std::string> snow_coords;
-    int width = 80; // Width of the console
-    int height = 25;
     std::cout << "\033[2J"; // Clear the console
-    srand(time(0)); // Seed the random number generator
-    for (int i = 0; i < 19; ++i) {
-        int x = rand() % width; // Random x position
-        int y = 2;
-        std::cout << "\033[" << y << ";" << x << "H*" << std::endl; // Move cursor and print snowflake
+    std::vector<Snowflake> snow;
+    srand(time(0));
+    while (true) {
+        create_snow(snow);
         std::this_thread::sleep_for(0.5s);
-        move_down(x, y);
+        move_down(snow);
     }
     return 0;
 }
